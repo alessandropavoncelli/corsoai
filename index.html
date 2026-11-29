@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio Interattivo — Reti Neurali &amp; K-Means</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #8b5cf6;
+      --green: #22c55e;
+      --orange: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1220 75%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar superiore */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 24px;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    nav a:hover {
+      color: #fff;
+      background: #334155;
+      border-color: var(--accent);
+    }
+
+    /* Contenuto principale */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin: 28px 0 16px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Griglia Card */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      box-shadow: 0 16px 32px rgba(56, 189, 248, 0.15);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .icon {
+      font-size: 2rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-nn {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .badge-km {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      color: #f1f5f9;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding-top: 12px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .file-name {
+      font-family: "Courier New", monospace;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">🧠 AI &amp; ML Lab</a>
+      <nav aria-label="Menu principale">
+        <ul>
+          <li><a href="animazione%20OR.html">1. Porta OR</a></li>
+          <li><a href="animazione%20AND.html">2. Porta AND</a></li>
+          <li><a href="xor.html">3. Porta XOR</a></li>
+          <li><a href="animazionereteneurale.html">4. Cane vs Gatto</a></li>
+          <li><a href="animazione%20kmeans%20semplice%20come%20excel.html">5. K-Means (k=2)</a></li>
+          <li><a href="animazione%20kmeans%20semplice%20come%20excel%20con%20scelta%20k.html">6. K-Means (k variabile)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Simulazioni Interattive di Machine Learning</h1>
+      <p>Seleziona un'animazione dal menu in alto o dalle schede sottostanti per esplorare passo-passo il funzionamento di percettroni, backpropagation e clustering K-Means.</p>
+    </section>
+
+    <div class="section-title">Reti Neurali &amp; Backpropagation</div>
+    <div class="grid">
+      <a class="card" href="animazione%20OR.html">
+        <div>
+          <div class="card-top">
+            <span class="icon">⚡</span>
+            <span class="badge badge-nn">Singolo Neurone</span>
+          </div>
+          <h2>La Rete Umana impara lo OR</h2>
+          <p>Problema linearmente separabile con 2 input e 1 neurone di uscita. Osserva forward pass, calcolo dell'errore e aggiornamento dei pesi.</p>
+        </div>
+        <div class="card-footer">
+          <span class="file-name">animazione OR.html</span>
+          <span>Apri →</span>
+        </div>
+      </a>
+
+      <a class="card" href="animazione%20AND.html">
+        <div>
+          <div class="card-top">
+            <span class="icon">🔒</span>
+            <span class="badge badge-nn">Singolo Neurone</span>
+          </div>
+          <h2>La Rete Umana impara lo AND</h2>
+          <p>Scopri il ruolo fondamentale del bias negativo per attivare il neurone solo quando entrambi gli ingressi sono attivi.</p>
+        </div>
+        <div class="card-footer">
+          <span class="file-name">animazione AND.html</span>
+          <span>Apri →</span>
+        </div>
+      </a>
+
+      <a class="card" href="xor.html">
+        <div>
+          <div class="card-top">
+            <span class="icon">🔀</span>
+            <span class="badge badge-nn">Hidden Layer</span>
+          </div>
+          <h2>La Rete Umana impara lo XOR</h2>
+          <p>Problema non linearmente separabile risolto grazie all'introduzione di uno strato nascosto (H₁, H₂) con attivazione ReLU.</p>
+        </div>
+        <div class="card-footer">
+          <span class="file-name">xor.html</span>
+          <span>Apri →</span>
+        </div>
+      </a>
+
+      <a class="card" href="animazionereteneurale.html">
+        <div>
+          <div class="card-top">
+            <span class="icon">🐱</span>
+            <span class="badge badge-nn">Classificatore Multi-Classe</span>
+          </div>
+          <h2>Rete Indovina-Immagini (Cane vs Gatto)</h2>
+          <p>Architettura 2 → 3 → 2 con funzione Loss e propagazione dell'errore all'indietro epoca dopo epoca fino al riconoscimento corretto.</p>
+        </div>
+        <div class="card-footer">
+          <span class="file-name">animazionereteneurale.html</span>
+          <span>Apri →</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="section-title">Clustering Non Supervisionato</div>
+    <div class="grid">
+      <a class="card" href="animazione%20kmeans%20semplice%20come%20excel.html">
+        <div>
+          <div class="card-top">
+            <span class="icon">📊</span>
+            <span class="badge badge-km">K-Means Base</span>
+          </div>
+          <h2>K-Means passo-passo (k = 2)</h2>
+          <p>Ricostruzione interattiva su 8 punti con calcolo dei centroidi, SSE, evidenziazione dei cambi di cluster e convergenza.</p>
+        </div>
+        <div class="card-footer">
+          <span class="file-name">animazione kmeans semplice come excel.html</span>
+          <span>Apri →</span>
+        </div>
+      </a>
+
+      <a class="card" href="animazione%20kmeans%20semplice%20come%20excel%20con%20scelta%20k.html">
+        <div>
+          <div class="card-top">
+            <span class="icon">🎯</span>
+            <span class="badge badge-km">K-Means Avanzato</span>
+          </div>
+          <h2>K-Means con scelta di k (da 2 a 6)</h2>
+          <p>Dataset da 50 punti con selettore dinamico del numero di cluster <em>k</em>, slider delle iterazioni e riproduzione automatica.</p>
+        </div>
+        <div class="card-footer">
+          <span class="file-name">...con scelta k.html</span>
+          <span>Apri →</span>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    Assicurati che <strong>index.html</strong> sia salvato nella stessa cartella degli altri file HTML.
+  </footer>
+
+</body>
+</html>
